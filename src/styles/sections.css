@@ -25,6 +25,7 @@
   object-fit: cover;
   object-position: 60% 30%;
   transform-origin: center top;
+  will-change: transform;
 }
 .hero-shade {
   background:
@@ -46,19 +47,20 @@
   position: absolute;
   left: -5%;
   width: 110%;
-  height: clamp(110px, 18vw, 240px);
+  height: clamp(70px, 16.7vw, 240px);
   bottom: -2px;
+  will-change: transform;
   pointer-events: none;
   overflow: visible;
 }
 .hill-back {
-  bottom: 20px;
+  bottom: 1.4vw;
 }
 .hill-back path {
   fill: rgba(247, 239, 227, 0.35);
 }
 .hill-front {
-  bottom: -40px;
+  bottom: -2.8vw;
 }
 .hill-front path {
   fill: var(--cream);
@@ -142,7 +144,6 @@
   color: #fff;
   box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
   transition: transform 0.5s var(--ease);
-  animation: floaty 6s ease-in-out infinite;
 }
 .hero-badge:hover {
   transform: translateY(-4px) scale(1.02);
@@ -482,6 +483,7 @@
   background: var(--cream);
 }
 .ms-bigword {
+  will-change: transform;
   position: absolute;
   bottom: -0.18em;
   left: 0;
@@ -1230,17 +1232,24 @@
 }
 .qr-scan {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 16px;
+  inset: 16px;
+  pointer-events: none;
+  animation: scan 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+.qr-scan::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
   height: 3px;
   background: linear-gradient(90deg, transparent, #00d3c7, transparent);
   box-shadow: 0 0 18px 4px rgba(0, 211, 199, 0.6);
-  animation: scan 2.6s ease-in-out infinite;
 }
 @keyframes scan {
   50% {
-    top: calc(100% - 19px);
+    transform: translateY(calc(100% - 3px));
   }
 }
 .yape-qr p {
@@ -1457,6 +1466,15 @@
 .way-4 {
   background: #f6e2b7;
   top: 160px;
+}
+.way-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: rgba(43, 26, 18, 0.14);
+  opacity: 0;
+  pointer-events: none;
 }
 .way-num {
   font-family: var(--f-display);
@@ -1706,6 +1724,7 @@
   margin: 0 auto;
 }
 .gal-col {
+  will-change: transform;
   display: grid;
   gap: clamp(10px, 1.6vw, 22px);
   align-content: start;
@@ -2661,25 +2680,80 @@
   .calc-results {
     grid-template-columns: 1fr;
   }
+  /* Tarjetas apiladas en móvil: misma estructura que en escritorio (foto + texto),
+     misma altura y separación uniforme entre capas */
+  .ways {
+    gap: 18px;
+  }
   .way-card {
     grid-template-columns: 1fr;
-    top: 80px;
-    min-height: 0;
+    grid-template-rows: 150px 1fr;
+    gap: 16px;
+    min-height: 500px;
+    padding: 12px 12px 22px;
+    border-radius: 28px;
+    top: 76px;
   }
   .way-2 {
-    top: 92px;
+    top: 86px;
   }
   .way-3 {
-    top: 104px;
+    top: 96px;
   }
   .way-4 {
-    top: 116px;
-  }
-  .way-num {
-    font-size: 2.4rem;
+    top: 106px;
   }
   .way-card > img {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    height: 150px;
+    min-height: 0;
+    max-height: none;
+    border-radius: 20px;
+  }
+  .way-num {
+    position: absolute;
+    z-index: 2;
+    top: 22px;
+    left: 26px;
+    font-size: 2.4rem;
+    color: #fff;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+  .way-body {
+    grid-row: 2;
+    padding: 0 10px;
+    gap: 10px;
+  }
+  .way-body > svg {
+    width: 28px;
+    height: 28px;
+  }
+  .way-body h4 {
+    font-size: 1.65rem;
+  }
+  .way-body p {
+    font-size: 0.94rem;
+  }
+  .drop-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .drop-points li {
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 0.82rem;
+  }
+  .drop-points li span {
     display: none;
+  }
+  .share-row .btn,
+  .way-body .btn {
+    padding: 12px 16px;
+    font-size: 0.88rem;
   }
   .field-row,
   .field-row:first-child {
@@ -2743,5 +2817,51 @@
   }
   .section-head.split {
     align-items: flex-start;
+  }
+}
+
+/* =========================================================
+   RENDIMIENTO EN MÓVILES / TABLETS
+   El desenfoque (backdrop-filter) sobre contenido que se mueve obliga
+   a repintar en cada frame: en táctiles lo cambiamos por fondos sólidos.
+   ========================================================= */
+@media (max-width: 1080px), (pointer: coarse) {
+  .hero-badge,
+  .cd-unit,
+  .glass,
+  .btn-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hero-badge {
+    background: rgba(31, 19, 13, 0.55);
+  }
+  .btn-glass {
+    --bg: rgba(31, 19, 13, 0.35);
+  }
+  .cd-unit {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .glass {
+    background: rgba(45, 30, 22, 0.88);
+  }
+  .ms-card,
+  .way-card,
+  .post-link,
+  .vol-form {
+    box-shadow: 0 18px 40px -24px rgba(74, 44, 29, 0.4);
+  }
+}
+/* Sin parallax interno de fotos en móvil/táctil (ver Missions.jsx) */
+@media (max-width: 767px), (pointer: coarse) {
+  .ms-photo img {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 374px) {
+  .way-card {
+    min-height: 560px;
   }
 }

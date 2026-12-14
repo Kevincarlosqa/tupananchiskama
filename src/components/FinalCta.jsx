@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Heart, Users } from 'lucide-react'
-import { gsap, prefersReducedMotion, scrollToTarget } from '../lib/motion'
+import { gsap, isTouch, prefersReducedMotion, scrollToTarget } from '../lib/motion'
 import emblem from '../assets/emblem.webp'
 
 export default function FinalCta() {
@@ -10,7 +10,7 @@ export default function FinalCta() {
     if (prefersReducedMotion()) return
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: 'top top', end: '+=120%', pin: true, scrub: 1 },
+        scrollTrigger: { trigger: root.current, start: 'top top', end: '+=120%', pin: true, scrub: isTouch() ? 0.3 : true, anticipatePin: 1 },
       })
       tl.fromTo('.fc-window', { clipPath: 'circle(14% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', ease: 'power2.inOut' }, 0)
         .fromTo('.fc-window img', { scale: 1.5 }, { scale: 1, ease: 'power2.inOut' }, 0)

@@ -12,50 +12,41 @@ export default function Missions() {
     if (isStatic) return
     const ctx = gsap.context(() => {
       const distance = () => track.current.scrollWidth - window.innerWidth
-      const tween = gsap.to(track.current, {
-        x: () => -distance(),
-        ease: 'none',
+      // Una sola línea de tiempo para el riel, la barra de progreso y la palabra de fondo:
+      // un único ScrollTrigger = menos cálculos por frame.
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: root.current,
           start: 'top top',
           end: () => `+=${distance()}`,
           pin: true,
-          scrub: 0.8,
+          // scrub directo: el riel va pegado al dedo/rueda (Lenis ya suaviza en escritorio)
+          scrub: true,
           invalidateOnRefresh: true,
           anticipatePin: 1,
-          onUpdate: (self) => {
-            gsap.set('.ms-progress-bar', { scaleX: self.progress })
-          },
+          fastScrollEnd: true,
         },
       })
+      tl.to(track.current, { x: () => -distance(), force3D: true }, 0)
+        .fromTo('.ms-progress-bar', { scaleX: 0 }, { scaleX: 1 }, 0)
+        .to('.ms-bigword', { xPercent: -30, force3D: true }, 0)
 
-      // Parallax interno de cada foto mientras se desplaza en horizontal
-      gsap.utils.toArray('.ms-card').forEach((card) => {
-        const im = card.querySelector('img')
-        gsap.fromTo(
-          im,
-          { xPercent: -14 },
-          {
-            xPercent: 14,
-            ease: 'none',
-            scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
-          },
-        )
-        gsap.from(card.querySelectorAll('.ms-info > *'), {
-          y: 40,
-          opacity: 0,
-          stagger: 0.07,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 75%' },
+      // Parallax interno de cada foto: solo en pantallas grandes (en móvil cuesta más de lo que luce)
+      if (window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) {
+        gsap.utils.toArray('.ms-card img').forEach((im) => {
+          gsap.fromTo(
+            im,
+            { xPercent: -10 },
+            {
+              xPercent: 10,
+              ease: 'none',
+              force3D: true,
+              scrollTrigger: { trigger: im.closest('.ms-card'), containerAnimation: tl, start: 'left right', end: 'right left', scrub: true },
+            },
+          )
         })
-      })
-
-      gsap.to('.ms-bigword', {
-        xPercent: -30,
-        ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${distance()}`, scrub: true },
-      })
+      }
     }, root)
     return () => ctx.revert()
   }, [isStatic])

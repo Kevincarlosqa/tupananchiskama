@@ -73,16 +73,13 @@ export default function Help() {
         ease: 'elastic.out(1, 0.6)',
         scrollTrigger: { trigger: '.yape-card', start: 'top 75%' },
       })
-      // Tarjetas apiladas: las de atrás se encogen al llegar la siguiente
+      // Tarjetas apiladas: las de atrás se encogen y oscurecen (solo transform + opacity = fluido)
       const cards = gsap.utils.toArray('.way-card')
       cards.forEach((card, i) => {
         if (i === cards.length - 1) return
-        gsap.fromTo(card, { scale: 1, filter: 'brightness(1)' }, {
-          scale: 0.92 + i * 0.015,
-          filter: 'brightness(0.9)',
-          ease: 'none',
-          scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 20%', scrub: true },
-        })
+        const st = { trigger: cards[i + 1], start: 'top bottom', end: 'top 25%', scrub: true }
+        gsap.fromTo(card, { scale: 1 }, { scale: 0.94 + i * 0.012, ease: 'none', force3D: true, scrollTrigger: st })
+        gsap.fromTo(card.querySelector('.way-dim'), { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: st })
       })
     }, root)
     return () => ctx.revert()
@@ -175,6 +172,7 @@ export default function Help() {
                 <WhatsappIcon size={18} /> Coordinar donación
               </a>
             </div>
+            <span className="way-dim" aria-hidden="true" />
             <img src="/img/voluntarios-cajas.webp" alt="" loading="lazy" />
           </article>
 
@@ -191,6 +189,7 @@ export default function Help() {
                 <Heart size={16} /> Inscribirme
               </button>
             </div>
+            <span className="way-dim" aria-hidden="true" />
             <img src="/img/grupo-alegre.webp" alt="" loading="lazy" />
           </article>
 
@@ -215,6 +214,7 @@ export default function Help() {
                 </button>
               </div>
             </div>
+            <span className="way-dim" aria-hidden="true" />
             <img src="/img/manos-unidas.webp" alt="" loading="lazy" />
           </article>
 
@@ -236,6 +236,7 @@ export default function Help() {
                 <WhatsappIcon size={18} /> Quiero apadrinar
               </a>
             </div>
+            <span className="way-dim" aria-hidden="true" />
             <img src="/img/ninos.webp" alt="" loading="lazy" />
           </article>
         </div>
